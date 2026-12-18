@@ -1,0 +1,26 @@
+# Runs on every `git commit`, from the repo root, for each service:
+#   1. list the staged files (Added, Copied, Modified, Renamed) in that service
+#   2. auto-fix them with `biome check --write` (lint, format, import order)
+#   3. re-stage the fixed files with `git add`
+#   4. run `biome check --diagnostic-level=error` on the whole service:
+#        error found -> commit aborted
+#        no error    -> commit goes through
+# The TypeScript check is commented out (step 5). Turn it back on once `npm run ts` is clean.
+
+for service in auth-service client-service; do
+  staged=$(git diff --cached --name-only --diff-filter=ACMR -- "$service")
+
+  if [ -n "$staged" ]; then
+    echo "Fixing staged files in $service..."
+    # Paths inside the service, NUL-separated so names with spaces survive.
+    printf '%s\n' "$staged" | sed "s#^$service/##" | tr '\n' '\0' |
+      (cd "$service" && xargs -0 npx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true) || true
+    printf '%s\n' "$staged" | tr '\n' '\0' | xargs -0 git add --
+  fi
+
+  echo "Checking $service..."
+  (cd "$service" && npx biome check --diagnostic-level=error .) || exit 1
+
+  # 5. TypeScript check (off for now):
+  # (cd "$service" && npx tsc --noEmit) || exit 1
+done

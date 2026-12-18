@@ -1,0 +1,33 @@
+{
+  "editor.defaultFormatter": "biomejs.biome",
+  // Biome is installed in auth-service, not in this workspace root.
+  "biome.lsp.bin": "auth-service/node_modules/@biomejs/cli-win32-x64/biome.exe",
+  "biome.configurationPath": "auth-service/biome.json",
+  "editor.formatOnSave": true,
+  // Biome expects LF; Windows defaults to CRLF, which shows up as format errors.
+  "files.eol": "\n",
+  // Run in this order on save:
+  //   1. TypeScript adds imports for names that are used but not imported
+  //   2. Biome fixes lint issues, including removing unused imports (noUnusedImports)
+  //   3. Biome sorts the imports
+  "editor.codeActionsOnSave": {
+    "source.addMissingImports.ts": "explicit",
+    "source.fixAll.biome": "explicit",
+    "source.organizeImports.biome": "explicit"
+  },
+  // Auto-imports match the project style: relative paths, `import type` for types only.
+  "typescript.preferences.importModuleSpecifier": "relative",
+  "typescript.preferences.preferTypeOnlyAutoImports": true,
+  "[typescript]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  }
+}
