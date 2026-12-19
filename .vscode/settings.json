@@ -29,5 +29,28 @@
   },
   "[markdown]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
-  }
+  },
+
+  "restoreTerminals.terminals": [
+    {
+      "splitTerminals": [
+        {
+          "name": "client-service",
+          "commands": [
+            "powershell -NoProfile -ExecutionPolicy Bypass -File .vscode/start-service.ps1 -ServicePath client-service"
+          ]
+        }
+      ]
+    },
+    {
+      "splitTerminals": [
+        {
+          "name": "auth-service",
+          "commands": [
+            "powershell -NoProfile -ExecutionPolicy Bypass -File .vscode/start-service.ps1 -ServicePath auth-service"
+          ]
+        }
+      ]
+    }
+  ]
 }

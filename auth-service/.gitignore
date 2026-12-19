@@ -18,7 +18,6 @@ npm-debug.log*
 # OS / editor
 .DS_Store
 Thumbs.db
-.vscode/
 .idea/
 
 # Prisma client, rebuilt by `npx prisma generate`

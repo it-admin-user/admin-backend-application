@@ -21,7 +21,6 @@ npm-debug.log*
 # OS / editor
 .DS_Store
 Thumbs.db
-.vscode/
 .idea/
 
 # AI agent skill folders (installed by tooling, not project code)
