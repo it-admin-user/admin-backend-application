@@ -88,11 +88,6 @@ export const updateUserStatus = async (
 ) => {
   const targetId = Number(rawTargetId);
 
-  // Comes straight from the request body; a missing value must not silently disable the user.
-  if (typeof userStatus !== "boolean") {
-    throw new BadRequestError("userStatus must be true or false");
-  }
-
   if (targetId === actor.id) {
     throw new BadRequestError("You cannot change your own status");
   }
@@ -121,9 +116,6 @@ export const listMyClients = async (currentUser: AuthUser) => {
 };
 
 export const getMyClient = async (childUserId: string, query: { details?: string }) => {
-  // const clientId = (childUserId);
-  // if (!clientId) throw new NotFoundError("Client not found");
-
   const client = await findUserByUsername(childUserId);
   if (!client) {
     throw new NotFoundError("Client not found");

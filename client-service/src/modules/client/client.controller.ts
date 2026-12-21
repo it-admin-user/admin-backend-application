@@ -3,7 +3,6 @@ import { UnauthorizedError } from "../../utils/ApiError";
 import { sendSuccess } from "../../utils/ApiResponse";
 import { createUserAccount, getMyClient, listMyClients, updateUserStatus } from "./client.service";
 
-// Express 5 forwards errors thrown in async handlers to the error middleware.
 export const createClientController = async (req: Request, res: Response) => {
   if (!req.user) {
     throw new UnauthorizedError("Missing access token");
@@ -28,7 +27,6 @@ export const listMyClientsController = async (req: Request, res: Response) => {
   return sendSuccess(res, data, "Clients fetched successfully");
 };
 
-// Get a specific client by ID and its details if requested. The client must be in the current user's downline.
 export const getMyClientController = async (req: Request, res: Response) => {
   if (!req.user) {
     throw new UnauthorizedError("Missing access token");
