@@ -2,10 +2,9 @@ import prisma from "../../config/prisma";
 import type { roles } from "../../generated/prisma/client";
 import type {
   AccountStatus,
-  ChildUserRecord,
-  CreatedUser,
+  ChildListResponse,
   DownlineUserRecord,
-  NewClient,
+  NewUserRecord,
 } from "../../interface";
 import { UnauthorizedError } from "../../utils/ApiError";
 
@@ -26,12 +25,13 @@ export const findPasswordHash = async (userId: number): Promise<string | null> =
   return user?.password_hash ?? null;
 };
 
-export const createUser = async (client: NewClient): Promise<CreatedUser> =>
+export const createUser = async (client: NewUserRecord): Promise<void> =>
   prisma.$transaction(async (tx) => {
     const parent = await tx.users.findUnique({
       where: { id: client.parentId },
       select: { hierarchy_path: true },
     });
+
     if (!parent?.hierarchy_path) {
       throw new UnauthorizedError("Your account no longer exists");
     }
@@ -48,15 +48,10 @@ export const createUser = async (client: NewClient): Promise<CreatedUser> =>
       select: { id: true },
     });
 
-    const id = Number(user.id);
-    const hierarchyPath = `${parent.hierarchy_path}${id}/`;
-
     await tx.users.update({
       where: { id: user.id },
-      data: { hierarchy_path: hierarchyPath },
+      data: { hierarchy_path: `${parent.hierarchy_path}${user.id}/` },
     });
-
-    return { id, hierarchyPath };
   });
 
 export const getAccountStatus = async (userId: number): Promise<AccountStatus> => {
@@ -64,11 +59,8 @@ export const getAccountStatus = async (userId: number): Promise<AccountStatus> =
     where: { id: userId },
     select: { user_status: true },
   });
-  if (!user) {
-    return "missing";
-  }
 
-  return user.user_status ? "active" : "disabled";
+  return user!.user_status ? "active" : "disabled";
 };
 
 export const findDownlineUser = async (
@@ -92,7 +84,7 @@ export const findDownlineUser = async (
   return { id: Number(user.id), user_id: user.user_id, user_status: user.user_status };
 };
 
-export const findChildUsers = async (parentId: number): Promise<ChildUserRecord[]> => {
+export const findChildUsers = async (parentId: number): Promise<ChildListResponse[]> => {
   const users = await prisma.users.findMany({
     where: { parent_id: parentId },
     orderBy: { id: "desc" },
@@ -139,7 +131,7 @@ const getUserNameByhierarchyPath = async (
   return users.map((user) => ({ ...user, id: Number(user.id) }));
 };
 
-export const findUserByUsername = async (username: string): Promise<ChildUserRecord | null> => {
+export const findUserByUsername = async (username: string): Promise<ChildListResponse | null> => {
   const user = await prisma.users.findUnique({
     where: { user_id: username },
     select: {
@@ -161,12 +153,12 @@ export const findUserByUsername = async (username: string): Promise<ChildUserRec
   return {
     id: Number(user.id),
     user_id: user.user_id,
-    hierarchy_path: parentUserList,
+    hierarchyPath: parentUserList,
     role_name: user.roles.role_name,
     role_type: user.roles.id,
     balance: user.balance.toFixed(2),
     user_status: user.user_status,
-    bet_lock: user.bet_lock,
+    betLock: user.bet_lock,
     created_at: user.created_at,
   };
 };

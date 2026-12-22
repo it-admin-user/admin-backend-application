@@ -4,13 +4,16 @@ export interface LoginPayload {
 }
 
 export interface UserRecord {
+  accessToken: string;
+  refreshToken: string;
+  id: number;
+  userId: string;
+  roleType: number;
+}
+
+export interface TokenPayload {
   id: number;
   user_id: string;
-  password_hash: string;
-  role_id: number;
   role_name: string;
   role_type: number;
-  user_status: boolean;
-  created_at: Date | null;
-  updated_at: Date | null;
 }

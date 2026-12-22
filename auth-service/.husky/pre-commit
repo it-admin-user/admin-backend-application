@@ -6,12 +6,12 @@ for service in auth-service client-service; do
     echo "Fixing staged files in $service..."
     # Paths inside the service, NUL-separated so names with spaces survive.
     printf '%s\n' "$staged" | sed "s#^$service/##" | tr '\n' '\0' |
-      (cd "$service" && xargs -0 npx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true) || true
+      (cd "$service" && xargs -0 node node_modules/@biomejs/biome/bin/biome check --write --no-errors-on-unmatched --files-ignore-unknown=true) || true
     printf '%s\n' "$staged" | tr '\n' '\0' | xargs -0 git add --
   fi
 
   echo "Checking $service..."
-  (cd "$service" && npx biome check --diagnostic-level=error .) || exit 1
+  (cd "$service" && node node_modules/@biomejs/biome/bin/biome check --diagnostic-level=error .) || exit 1
 
   # 5. TypeScript check (off for now):
   # (cd "$service" && npx tsc --noEmit) || exit 1

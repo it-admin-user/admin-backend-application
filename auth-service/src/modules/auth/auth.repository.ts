@@ -1,7 +1,6 @@
 import prisma from "../../config/prisma";
-import type { UserRecord } from "../../interface";
 
-export const findUserByUserId = async (userId: string): Promise<UserRecord | null> => {
+export const findUserByUserId = async (userId: string) => {
   const user = await prisma.users.findUnique({
     where: { user_id: userId },
     select: {

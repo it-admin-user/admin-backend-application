@@ -2,18 +2,14 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { env } from "../../config/env";
 import { UserRole } from "../../constant";
-import type { LoginPayload, UserRecord } from "../../interface";
+import type { LoginPayload, TokenPayload, UserRecord } from "../../interface";
 import { ApiError, ForbiddenError, UnauthorizedError } from "../../utils/ApiError";
 import { findUserByUserId } from "./auth.repository";
 
 export { ApiError as AuthError };
 
-export const login = async (payload: LoginPayload) => {
+export const login = async (payload: LoginPayload): Promise<UserRecord | null> => {
   const { password, userId } = payload;
-
-  // if (!userId || !password) {
-  //   throw new BadRequestError("User ID and password are required");
-  // }
 
   const user = await findUserByUserId(userId);
   if (!user) {
@@ -42,14 +38,14 @@ export const login = async (payload: LoginPayload) => {
   };
 };
 
-const signAccessToken = (user: UserRecord) =>
+const signAccessToken = (user: TokenPayload) =>
   jwt.sign(
     { sub: String(user.id), userId: user.user_id, role: user.role_name, roleType: user.role_type },
     env.jwt.secret,
     { expiresIn: env.jwt.expiresIn as jwt.SignOptions["expiresIn"] }
   );
 
-const signRefreshToken = (user: UserRecord) =>
+const signRefreshToken = (user: TokenPayload) =>
   jwt.sign({ sub: String(user.id), type: "refresh" }, env.jwt.refreshSecret, {
     expiresIn: env.jwt.refreshExpiresIn as jwt.SignOptions["expiresIn"],
   });

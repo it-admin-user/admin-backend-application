@@ -1,7 +1,7 @@
 import prisma from "../../config/prisma";
 import { UserRole } from "../../constant";
 import type { Prisma } from "../../generated/prisma/client";
-import type { AuthUser } from "../../interface";
+
 import { BadRequestError, ForbiddenError, NotFoundError } from "../../utils/ApiError";
 
 type Db = Prisma.TransactionClient;
@@ -99,7 +99,7 @@ const revokeFromDescendants = async (
 };
 
 export const assignPermissions = async (
-  loggedInUser: AuthUser,
+  loggedInUser: { id: number; roleType: number },
   targetUserId: number,
   permissionIds: number[]
 ): Promise<void> => {

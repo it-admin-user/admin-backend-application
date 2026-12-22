@@ -1,4 +1,3 @@
-import type { AuthUser } from "../../interface";
 import { BadRequestError, ForbiddenError, NotFoundError } from "../../utils/ApiError";
 import {
   assignPermissions,
@@ -7,7 +6,7 @@ import {
 } from "./application-permission.repository";
 
 export const manageApplicationPermissions = async (
-  loggedInUser: AuthUser,
+  loggedInUser: { id: number; roleType: number },
   targetUserId: number,
   permissionIds: number[]
 ) => {
@@ -21,7 +20,7 @@ export const manageApplicationPermissions = async (
 };
 
 export const getLockedApplicationPermissions = async (
-  loggedInUser: AuthUser,
+  loggedInUser: { id: number },
   targetUserId?: number
 ) => {
   if (targetUserId === loggedInUser.id) {

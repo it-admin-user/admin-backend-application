@@ -1,4 +1,11 @@
-export interface CreateUserPayload {
+// export interface AuthUser {
+//   id: number;
+//   userId: string;
+//   role: string;
+//   roleType: number;
+// }
+
+export interface CreateClientPayload {
   accountType: number;
   username: string;
   password: string;
@@ -6,7 +13,18 @@ export interface CreateUserPayload {
   deposit?: number;
 }
 
-export interface NewClient {
+export interface ChildListResponse {
+  id: number;
+  user_id: string;
+  role_name: string;
+  role_type: number;
+  balance: string;
+  user_status: boolean;
+  created_at: Date | null;
+  betLock?: boolean | null;
+  hierarchyPath?: { id: number; user_id: string }[];
+}
+export interface NewUserRecord {
   username: string;
   passwordHash: string;
   roleId: number;
@@ -14,12 +32,7 @@ export interface NewClient {
   deposit: string;
 }
 
-export interface CreatedUser {
-  id: number;
-  hierarchyPath: string;
-}
-
-export interface ChildUserRecord {
+export interface ClientdUserRecord {
   id: number;
   user_id: string;
   role_name: string;
@@ -38,10 +51,3 @@ export interface DownlineUserRecord {
 }
 
 export type AccountStatus = "active" | "disabled";
-
-export interface AuthUser {
-  id: number;
-  userId: string;
-  role: string;
-  roleType: number;
-}

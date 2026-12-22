@@ -14,11 +14,13 @@ export const createClientSchema = v.object({
     "Invalid account type"
   ),
 
-  username: v.pipe(v.string(), v.minLength(1, "Username is required")),
+  username: v.pipe(v.string(), v.minLength(1, "Username and password are required")),
 
-  password: v.pipe(v.string(), v.minLength(1, "Password is required")),
+  password: v.pipe(v.string(), v.minLength(1, "Username and password are required")),
 
   masterPassword: v.pipe(v.string(), v.minLength(1, "Master password is required")),
+
+  deposit: v.optional(v.pipe(v.number(), v.minValue(0, "Deposit cannot be negative"))),
 });
 
 export const updateUserStatusSchema = v.object({

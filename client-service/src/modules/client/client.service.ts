@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import { env } from "../../config/env";
-import { SAME_RANK_CREATORS, USERNAME_PATTERN } from "../../constant";
-import type { AuthUser, CreatedUser, CreateUserPayload } from "../../interface";
+import { SAME_RANK_CREATORS } from "../../constant";
+import type { CreateClientPayload } from "../../interface";
 import {
   BadRequestError,
   ConflictError,
@@ -19,26 +19,15 @@ import {
   setUserActive,
 } from "./user.repository";
 
-export const createUserAccount = async (creator: AuthUser, payload: CreateUserPayload) => {
+export const createUserAccount = async (
+  currentCreator: { id: number; roleType: number },
+  payload: CreateClientPayload
+): Promise<void> => {
   const { accountType, username, password, masterPassword, deposit } = payload;
 
-  if (!username || !password) {
-    throw new BadRequestError("Account type, username and password are required");
-  }
-
-  if (!masterPassword) {
-    throw new BadRequestError("Master password is required");
-  }
-
-  const creatorHash = await findPasswordHash(creator.id);
+  const creatorHash = await findPasswordHash(currentCreator.id);
   if (!creatorHash || !(await bcrypt.compare(masterPassword, creatorHash))) {
     throw new ForbiddenError("Invalid master password");
-  }
-
-  if (!USERNAME_PATTERN.test(username)) {
-    throw new BadRequestError(
-      "Username must be 3-50 characters: letters, numbers, underscore or dot"
-    );
   }
 
   const role = await findRoleByType(accountType!);
@@ -46,22 +35,21 @@ export const createUserAccount = async (creator: AuthUser, payload: CreateUserPa
     throw new BadRequestError("Invalid account type");
   }
 
-  const isLowerRank = role.id > creator.roleType;
+  const isLowerRank = role.id > currentCreator.roleType;
   const isAllowedSameRank =
-    role.id === creator.roleType && SAME_RANK_CREATORS.includes(creator.roleType);
+    role.id === currentCreator.roleType && SAME_RANK_CREATORS.includes(currentCreator.roleType);
   if (!isLowerRank && !isAllowedSameRank) {
     throw new ForbiddenError(`You are not allowed to create a ${role.role_name} account`);
   }
 
   const passwordHash = await bcrypt.hash(password, env.bcryptRounds);
 
-  let created: CreatedUser;
   try {
-    created = await createUser({
+    await createUser({
       username,
       passwordHash,
       roleId: role.id,
-      parentId: creator.id,
+      parentId: currentCreator.id,
       deposit: deposit?.toString() ?? "0",
     });
   } catch (error) {
@@ -70,19 +58,10 @@ export const createUserAccount = async (creator: AuthUser, payload: CreateUserPa
     }
     throw error;
   }
-
-  return {
-    id: created.id,
-    username,
-    accountType: role.role_name,
-    balance: deposit,
-    parentId: creator.id,
-    hierarchyPath: created.hierarchyPath,
-  };
 };
 
 export const updateUserStatus = async (
-  actor: AuthUser,
+  actor: { id: number; roleType: number },
   rawTargetId: string,
   userStatus: boolean
 ) => {
@@ -102,7 +81,7 @@ export const updateUserStatus = async (
   return { id: target.id, userName: target.user_id, userStatus };
 };
 
-export const listMyClients = async (currentUser: AuthUser) => {
+export const listMyClients = async (currentUser: { id: number }) => {
   const rows = await findChildUsers(currentUser.id);
   return rows.map((row) => ({
     id: row.id,
@@ -131,8 +110,8 @@ export const getMyClient = async (childUserId: string, query: { details?: string
       balance: client.balance,
       userStatus: client.user_status,
       createdAt: client.created_at,
-      betLock: client.bet_lock,
-      hierarchyPath: client.hierarchy_path,
+      betLock: client.betLock!,
+      hierarchyPath: client.hierarchyPath,
     };
   }
 
