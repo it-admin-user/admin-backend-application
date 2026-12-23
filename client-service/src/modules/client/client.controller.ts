@@ -17,10 +17,6 @@ export const updateUserStatusController = async (req: Request<{ id: string }>, r
     throw new UnauthorizedError("Missing access token");
   }
 
-  console.log("req.user", req.user);
-  console.log(" req.params.id", req.params.id);
-  console.log("req.body?.userStatusr", req.body?.userStatus);
-
   const data = await updateUserStatus(req.user, req.params.id, req.body?.userStatus);
   return sendSuccess(res, data, data.userStatus ? "User enabled" : "User disabled");
 };

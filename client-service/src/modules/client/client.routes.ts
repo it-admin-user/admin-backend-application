@@ -12,14 +12,20 @@ import { createClientSchema, updateUserStatusSchema } from "./client.validator";
 
 const router = Router();
 
+//POST CREATE CLIENT API
 router.post("/", requireAuth, validate(createClientSchema), createClientController);
+
+//PUT UPDATE CLIENT API
 router.patch(
   "/:id/status",
   requireAuth,
   validate(updateUserStatusSchema),
   updateUserStatusController
 );
-// router.get("/client-list", requireAuth, listMyClientsController);
+
+// GET CLIENT LSIT API
 router.get("/client-list", verifyGateway, listMyClientsController);
+
+// GET CLIENT DETAILS API
 router.get("/:id", requireAuth, getMyClientController);
 export default router;

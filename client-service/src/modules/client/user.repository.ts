@@ -128,7 +128,10 @@ const getUserNameByhierarchyPath = async (
     where: { id: { in: userIds } },
     select: { id: true, user_id: true },
   });
-  return users.map((user) => ({ ...user, id: Number(user.id) }));
+
+  // findMany with `in` does not keep the input order, so restore hierarchy order
+  const userById = new Map(users.map((user) => [Number(user.id), user.user_id]));
+  return userIds.filter((id) => userById.has(id)).map((id) => ({ id, user_id: userById.get(id)! }));
 };
 
 export const findUserByUsername = async (username: string): Promise<ChildListResponse | null> => {
@@ -145,7 +148,7 @@ export const findUserByUsername = async (username: string): Promise<ChildListRes
       roles: { select: { id: true, role_name: true } },
     },
   });
-
+  console.log("user.hierarchy_path", user!.hierarchy_path);
   if (!user) {
     return null;
   }
