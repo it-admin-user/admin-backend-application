@@ -4,6 +4,7 @@ import { sendSuccess } from "../../utils/ApiResponse";
 import { createUserAccount, getMyClient, listMyClients, updateUserStatus } from "./client.service";
 
 export const createClientController = async (req: Request, res: Response) => {
+  // console.log(req.body)
   if (!req.user) {
     throw new UnauthorizedError("Missing access token");
   }

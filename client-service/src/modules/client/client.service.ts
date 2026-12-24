@@ -10,6 +10,7 @@ import {
 } from "../../utils/ApiError";
 
 import {
+  checkCurrentRoleCredit,
   createUser,
   findChildUsers,
   findDownlineUser,
@@ -23,8 +24,9 @@ export const createUserAccount = async (
   currentCreator: { id: number; roleType: number },
   payload: CreateClientPayload
 ): Promise<void> => {
-  const { accountType, username, password, masterPassword, deposit } = payload;
-
+  const { accountType, username, password, masterPassword, deposit, partnershipPercentage } =
+    payload;
+  // console.log("payload=>", payload);
   const creatorHash = await findPasswordHash(currentCreator.id);
   if (!creatorHash || !(await bcrypt.compare(masterPassword, creatorHash))) {
     throw new ForbiddenError("Invalid master password");
@@ -33,6 +35,12 @@ export const createUserAccount = async (
   const role = await findRoleByType(accountType!);
   if (!role) {
     throw new BadRequestError("Invalid account type");
+  }
+
+  const currentPercentage = await checkCurrentRoleCredit(currentCreator.id);
+
+  if (partnershipPercentage > currentPercentage) {
+    throw new ForbiddenError(`You can give a maximum of ${currentPercentage}%`);
   }
 
   const isLowerRank = role.id > currentCreator.roleType;
@@ -50,6 +58,7 @@ export const createUserAccount = async (
       passwordHash,
       roleId: role.id,
       parentId: currentCreator.id,
+      partnershipPercentage: partnershipPercentage,
       deposit: deposit?.toString() ?? "0",
     });
   } catch (error) {

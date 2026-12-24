@@ -1,4 +1,5 @@
 import prisma from "../../config/prisma";
+import { UserRole } from "../../constant";
 import type { roles } from "../../generated/prisma/client";
 import type {
   AccountStatus,
@@ -17,6 +18,19 @@ export const findRoleByType = async (roleType: number): Promise<roles | null> =>
   });
 };
 
+export const checkCurrentRoleCredit = async (userId: number): Promise<number> => {
+  const user = await prisma.users.findUnique({
+    where: { id: userId },
+    select: { partnership_percentage: true },
+  });
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  return user.partnership_percentage.toNumber();
+};
+
 export const findPasswordHash = async (userId: number): Promise<string | null> => {
   const user = await prisma.users.findUnique({
     where: { id: userId },
@@ -27,12 +41,27 @@ export const findPasswordHash = async (userId: number): Promise<string | null> =
 
 export const createUser = async (client: NewUserRecord): Promise<void> =>
   prisma.$transaction(async (tx) => {
-    const parent = await tx.users.findUnique({
+    const hasParent = await tx.users.findUnique({
       where: { id: client.parentId },
       select: { hierarchy_path: true },
     });
 
-    if (!parent?.hierarchy_path) {
+    if (client.roleId !== UserRole.CLIENT) {
+      // const result = await tx.users.updateMany({
+      //   where: {
+      //     id: client.parentId,
+      //     partnership_percentage: { gte: client.partnershipPercentage },
+      //   },
+      //   data: {
+      //     partnership_percentage: { decrement: client.partnershipPercentage },
+      //   },
+      // });
+      // if (result.count === 0) {
+      //   throw new Error("Parent not found or not enough partnership percentage");
+      // }
+    }
+
+    if (!hasParent?.hierarchy_path) {
       throw new UnauthorizedError("Your account no longer exists");
     }
 
@@ -44,13 +73,15 @@ export const createUser = async (client: NewUserRecord): Promise<void> =>
         parent_id: client.parentId,
         hierarchy_path: "",
         balance: client.deposit,
+        partnership_percentage:
+          client.roleId !== UserRole.CLIENT ? client.partnershipPercentage : 0,
       },
       select: { id: true },
     });
 
     await tx.users.update({
       where: { id: user.id },
-      data: { hierarchy_path: `${parent.hierarchy_path}${user.id}/` },
+      data: { hierarchy_path: `${hasParent.hierarchy_path}${user.id}/` },
     });
   });
 
