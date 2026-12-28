@@ -6,7 +6,7 @@ type ValidationTarget = "body" | "query" | "params";
 const validateTarget = (schema: v.GenericSchema, target: ValidationTarget): RequestHandler => {
   return (req, res, next) => {
     const result = v.safeParse(schema, req[target]);
-
+    console.log("result", result);
     if (!result.success) {
       res.status(400).json({
         success: false,

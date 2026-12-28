@@ -4,6 +4,7 @@ export interface CreateClientPayload {
   password: string;
   masterPassword: string;
   deposit?: number;
+  initialbalance?: number;
   partnershipPercentage: number;
 }
 
@@ -13,6 +14,7 @@ export interface ChildListResponse {
   role_name: string;
   role_type: number;
   balance: string;
+  initial_balance: string;
   user_status: boolean;
   created_at: Date | null;
   betLock?: boolean | null;
@@ -25,6 +27,7 @@ export interface NewUserRecord {
   parentId: number;
   deposit: string;
   partnershipPercentage: number;
+  initialBalance: string;
 }
 
 export interface ClientdUserRecord {

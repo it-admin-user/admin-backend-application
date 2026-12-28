@@ -30,6 +30,18 @@ export const checkCurrentRoleCredit = async (userId: number): Promise<number> =>
 
   return user.partnership_percentage.toNumber();
 };
+export const checkCurrentRolebalance = async (userId: number): Promise<number> => {
+  const user = await prisma.users.findUnique({
+    where: { id: userId },
+    select: { balance: true },
+  });
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  return user.balance.toNumber();
+};
 
 export const findPasswordHash = async (userId: number): Promise<string | null> => {
   const user = await prisma.users.findUnique({
@@ -46,19 +58,17 @@ export const createUser = async (client: NewUserRecord): Promise<void> =>
       select: { hierarchy_path: true },
     });
 
-    if (client.roleId !== UserRole.CLIENT) {
-      // const result = await tx.users.updateMany({
-      //   where: {
-      //     id: client.parentId,
-      //     partnership_percentage: { gte: client.partnershipPercentage },
-      //   },
-      //   data: {
-      //     partnership_percentage: { decrement: client.partnershipPercentage },
-      //   },
-      // });
-      // if (result.count === 0) {
-      //   throw new Error("Parent not found or not enough partnership percentage");
-      // }
+    const result = await tx.users.updateMany({
+      where: {
+        id: client.parentId,
+        balance: { gte: client.deposit },
+      },
+      data: {
+        balance: { decrement: client.deposit },
+      },
+    });
+    if (result.count === 0) {
+      throw new Error("Parent not found or not enough balance");
     }
 
     if (!hasParent?.hierarchy_path) {
@@ -73,8 +83,9 @@ export const createUser = async (client: NewUserRecord): Promise<void> =>
         parent_id: client.parentId,
         hierarchy_path: "",
         balance: client.deposit,
+        initial_balance: client.deposit,
         partnership_percentage:
-          client.roleId !== UserRole.CLIENT ? client.partnershipPercentage : 0,
+          client.roleId === UserRole.CLIENT ? 0 : client.partnershipPercentage,
       },
       select: { id: true },
     });
@@ -123,6 +134,7 @@ export const findChildUsers = async (parentId: number): Promise<ChildListRespons
       id: true,
       user_id: true,
       balance: true,
+      initial_balance: true,
       user_status: true,
       created_at: true,
       roles: { select: { id: true, role_name: true } },
@@ -135,6 +147,7 @@ export const findChildUsers = async (parentId: number): Promise<ChildListRespons
     role_name: user.roles.role_name,
     role_type: user.roles.id,
     balance: user.balance.toFixed(2),
+    initial_balance: user?.initial_balance.toFixed(2),
     user_status: user.user_status,
     created_at: user.created_at,
   }));
@@ -173,13 +186,13 @@ export const findUserByUsername = async (username: string): Promise<ChildListRes
       user_id: true,
       hierarchy_path: true,
       balance: true,
+      initial_balance: true,
       user_status: true,
       created_at: true,
       bet_lock: true,
       roles: { select: { id: true, role_name: true } },
     },
   });
-  console.log("user.hierarchy_path", user!.hierarchy_path);
   if (!user) {
     return null;
   }
@@ -191,6 +204,7 @@ export const findUserByUsername = async (username: string): Promise<ChildListRes
     role_name: user.roles.role_name,
     role_type: user.roles.id,
     balance: user.balance.toFixed(2),
+    initial_balance: user?.initial_balance.toFixed(2),
     user_status: user.user_status,
     betLock: user.bet_lock,
     created_at: user.created_at,

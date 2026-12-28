@@ -62,4 +62,17 @@ router.use(
   })
 );
 
+// P&L (client service)
+router.use(
+  "/pnl",
+  authenticate,
+  createProxyMiddleware({
+    target: "http://localhost:5002",
+    changeOrigin: true,
+    pathRewrite: {
+      "^/": "/api/pnl/",
+    },
+  })
+);
+
 export default router;

@@ -4,8 +4,8 @@ import { validate } from "../../shared/middleware/validate.middleware";
 import { verifyGateway } from "../../shared/middleware/verify-gateway.middleware";
 import {
   createClientController,
+  getLoginUserClientsListController,
   getMyClientController,
-  listMyClientsController,
   updateUserStatusController,
 } from "./client.controller";
 import { createClientSchema, updateUserStatusSchema } from "./client.validator";
@@ -24,7 +24,7 @@ router.patch(
 );
 
 // GET CLIENT LSIT API
-router.get("/client-list", verifyGateway, listMyClientsController);
+router.get("/client-list/:id", verifyGateway, getLoginUserClientsListController);
 
 // GET CLIENT DETAILS API
 router.get("/:id", requireAuth, getMyClientController);
