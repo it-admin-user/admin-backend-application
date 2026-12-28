@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "tsx watch server.ts",
     "start": "tsx server.ts",
+    "prisma:generate": "prisma generate",
     "migrate": "tsx scripts/migrate.ts",
     "typecheck": "tsc --noEmit",
     "ts": "tsc --noEmit",
@@ -17,7 +18,7 @@
     "lint-errors": "biome check --diagnostic-level=error .",
     "lint:fix": "biome check --write .",
     "dev:nodemon": "nodemon --watch server.ts --watch src --watch .env.local --ext ts,json --exec tsx server.ts",
-    "postinstall": "prisma skills sync || exit 0"
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.10.1",

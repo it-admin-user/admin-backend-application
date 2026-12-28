@@ -1,11 +1,11 @@
 import dotenv from "dotenv";
-import { defineConfig, env } from "prisma/config";
+import { defineConfig } from "prisma/config";
 
 dotenv.config({ path: [".env.local", ".env"], quiet: true });
 
 const databaseUrl = () =>
-  `mysql://${encodeURIComponent(env("DB_USER"))}:${encodeURIComponent(env("DB_PASSWORD"))}` +
-  `@${env("DB_HOST")}:${process.env.DB_PORT || 3306}/${env("DB_NAME")}`;
+  `mysql://${encodeURIComponent(process.env.DB_USER || "root")}:${encodeURIComponent(process.env.DB_PASSWORD || "")}` +
+  `@${process.env.DB_HOST || "localhost"}:${process.env.DB_PORT || 3306}/${process.env.DB_NAME || "admin_backend"}`;
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
