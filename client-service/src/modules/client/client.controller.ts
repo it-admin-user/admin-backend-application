@@ -4,6 +4,7 @@ import { sendSuccess } from "../../utils/ApiResponse";
 import { createUserAccount, getMyClient, listMyClients, updateUserStatus } from "./client.service";
 
 export const createClientController = async (req: Request, res: Response) => {
+  // console.log(req.body)
   if (!req.user) {
     throw new UnauthorizedError("Missing access token");
   }
@@ -21,12 +22,8 @@ export const updateUserStatusController = async (req: Request<{ id: string }>, r
   return sendSuccess(res, data, data.userStatus ? "User enabled" : "User disabled");
 };
 
-export const listMyClientsController = async (req: Request, res: Response) => {
-  // if (!req.user) {
-  //   throw new UnauthorizedError("Missing access token");
-  // }
-  console.log("listMyClientsController", req);
-  const data = await listMyClients(req.user);
+export const getLoginUserClientsListController = async (req: Request, res: Response) => {
+  const data = await listMyClients(req.params.id as string);
   return sendSuccess(res, data, "Clients fetched successfully");
 };
 

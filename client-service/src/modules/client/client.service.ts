@@ -8,8 +8,9 @@ import {
   ForbiddenError,
   NotFoundError,
 } from "../../utils/ApiError";
-
 import {
+  checkCurrentRolebalance,
+  checkCurrentRoleCredit,
   createUser,
   findChildUsers,
   findDownlineUser,
@@ -23,7 +24,15 @@ export const createUserAccount = async (
   currentCreator: { id: number; roleType: number },
   payload: CreateClientPayload
 ): Promise<void> => {
-  const { accountType, username, password, masterPassword, deposit } = payload;
+  const {
+    accountType,
+    username,
+    password,
+    masterPassword,
+    deposit,
+    initialbalance,
+    partnershipPercentage,
+  } = payload;
 
   const creatorHash = await findPasswordHash(currentCreator.id);
   if (!creatorHash || !(await bcrypt.compare(masterPassword, creatorHash))) {
@@ -33,6 +42,21 @@ export const createUserAccount = async (
   const role = await findRoleByType(accountType!);
   if (!role) {
     throw new BadRequestError("Invalid account type");
+  }
+
+  const currentLoginUserAvelaibleBalance = await checkCurrentRolebalance(currentCreator.id);
+  console.log("deposit", deposit);
+  console.log("currentLoginUserAvelaibleBalance", currentLoginUserAvelaibleBalance);
+  if (deposit! > currentLoginUserAvelaibleBalance) {
+    throw new ForbiddenError(
+      `You can give a maximum of ${deposit}. You cannot give more than your parent balance.`
+    );
+  }
+
+  const currentPercentage = await checkCurrentRoleCredit(currentCreator.id);
+
+  if (partnershipPercentage > currentPercentage) {
+    throw new ForbiddenError(`You can give a maximum of ${currentPercentage}%`);
   }
 
   const isLowerRank = role.id > currentCreator.roleType;
@@ -50,13 +74,14 @@ export const createUserAccount = async (
       passwordHash,
       roleId: role.id,
       parentId: currentCreator.id,
+      partnershipPercentage: partnershipPercentage,
       deposit: deposit?.toString() ?? "0",
+      initialBalance: initialbalance?.toString() ?? "0",
     });
   } catch (error) {
     if (error) {
       throw new ConflictError("Username already exists");
     }
-    throw error;
   }
 };
 
@@ -81,14 +106,20 @@ export const updateUserStatus = async (
   return { id: target.id, userName: target.user_id, userStatus };
 };
 
-export const listMyClients = async (currentUser: { id: number }) => {
-  const rows = await findChildUsers(currentUser.id);
+export const listMyClients = async (username: string) => {
+  const parent = await findUserByUsername(username);
+  if (!parent) {
+    throw new NotFoundError("User not found");
+  }
+
+  const rows = await findChildUsers(parent.id);
   return rows.map((row) => ({
     id: row.id,
     username: row.user_id,
     accountType: row.role_name,
     roleType: row.role_type,
     balance: row.balance,
+    initialBalance: row?.initial_balance,
     userStatus: row.user_status,
     createdAt: row.created_at,
   }));

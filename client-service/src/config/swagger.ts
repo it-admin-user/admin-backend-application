@@ -186,5 +186,21 @@ export const swaggerSpec = {
         },
       },
     },
+    "/api/pnl/my-summary": {
+      get: {
+        tags: ["P&L"],
+        summary: "Your P&L summary",
+        description:
+          "Always for the logged-in user, taken from the access token; query parameters are rejected. Amounts are strings with 2 decimals: positive = you receive (lena), negative = you pay (dena). upLine is your settlement with your parent (parent is null at the top of the tree). downLine is the total with your direct children, broken down in children (only children with P&L in their branch, disabled ones included). currentPnl = upLine + downLine, and myPnl is your partnership share. available and exposure are not calculated yet and are always 0.00.",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": { description: "P&L summary fetched" },
+          "400": { description: "Query parameters were sent" },
+          "401": { description: "Missing or invalid access token" },
+          "403": { description: "Client account, or your account is disabled" },
+          "500": { description: "Server error" },
+        },
+      },
+    },
   },
 };

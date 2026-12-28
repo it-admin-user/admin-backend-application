@@ -1,16 +1,11 @@
-// export interface AuthUser {
-//   id: number;
-//   userId: string;
-//   role: string;
-//   roleType: number;
-// }
-
 export interface CreateClientPayload {
   accountType: number;
   username: string;
   password: string;
   masterPassword: string;
   deposit?: number;
+  initialbalance?: number;
+  partnershipPercentage: number;
 }
 
 export interface ChildListResponse {
@@ -19,6 +14,7 @@ export interface ChildListResponse {
   role_name: string;
   role_type: number;
   balance: string;
+  initial_balance: string;
   user_status: boolean;
   created_at: Date | null;
   betLock?: boolean | null;
@@ -30,6 +26,8 @@ export interface NewUserRecord {
   roleId: number;
   parentId: number;
   deposit: string;
+  partnershipPercentage: number;
+  initialBalance: string;
 }
 
 export interface ClientdUserRecord {
