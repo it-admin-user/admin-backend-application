@@ -1,4 +1,4 @@
-import { BadRequestError, ForbiddenError, NotFoundError } from "../../utils/ApiError";
+import { BadRequestError, ForbiddenError } from "../../utils/ApiError";
 import {
   assignPermissions,
   fetchLockedPermissionsForUser,
@@ -28,9 +28,7 @@ export const getLockedApplicationPermissions = async (
   }
 
   const parentId = await findParentId(targetUserId!);
-  if (parentId === undefined) {
-    throw new NotFoundError("User not found");
-  }
+
   if (parentId !== loggedInUser.id) {
     throw new ForbiddenError("You cannot view this user's permissions");
   }

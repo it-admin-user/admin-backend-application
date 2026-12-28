@@ -24,6 +24,7 @@ export const updateUserStatusController = async (req: Request<{ id: string }>, r
 
 export const getLoginUserClientsListController = async (req: Request, res: Response) => {
   const data = await listMyClients(req.params.id as string);
+  console.log(data);
   return sendSuccess(res, data, "Clients fetched successfully");
 };
 

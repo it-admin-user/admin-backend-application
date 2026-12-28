@@ -1,3 +1,5 @@
+import type { Prisma } from "../generated/prisma/client";
+
 export interface CreateClientPayload {
   accountType: number;
   username: string;
@@ -15,6 +17,7 @@ export interface ChildListResponse {
   role_type: number;
   balance: string;
   initial_balance: string;
+  partnership_percentage?: Prisma.Decimal;
   user_status: boolean;
   created_at: Date | null;
   betLock?: boolean | null;

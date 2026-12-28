@@ -1,5 +1,4 @@
 import prisma from "../../config/prisma";
-import { UserRole } from "../../constant";
 import type { roles } from "../../generated/prisma/client";
 import type {
   AccountStatus,
@@ -84,8 +83,7 @@ export const createUser = async (client: NewUserRecord): Promise<void> =>
         hierarchy_path: "",
         balance: client.deposit,
         initial_balance: client.deposit,
-        partnership_percentage:
-          client.roleId === UserRole.CLIENT ? 0 : client.partnershipPercentage,
+        partnership_percentage: client.partnershipPercentage,
       },
       select: { id: true },
     });
@@ -135,6 +133,7 @@ export const findChildUsers = async (parentId: number): Promise<ChildListRespons
       user_id: true,
       balance: true,
       initial_balance: true,
+      partnership_percentage: true,
       user_status: true,
       created_at: true,
       roles: { select: { id: true, role_name: true } },
@@ -147,6 +146,7 @@ export const findChildUsers = async (parentId: number): Promise<ChildListRespons
     role_name: user.roles.role_name,
     role_type: user.roles.id,
     balance: user.balance.toFixed(2),
+    partnership_percentage: user.partnership_percentage,
     initial_balance: user?.initial_balance.toFixed(2),
     user_status: user.user_status,
     created_at: user.created_at,
@@ -187,6 +187,7 @@ export const findUserByUsername = async (username: string): Promise<ChildListRes
       hierarchy_path: true,
       balance: true,
       initial_balance: true,
+      partnership_percentage: true,
       user_status: true,
       created_at: true,
       bet_lock: true,
@@ -204,6 +205,7 @@ export const findUserByUsername = async (username: string): Promise<ChildListRes
     role_name: user.roles.role_name,
     role_type: user.roles.id,
     balance: user.balance.toFixed(2),
+    partnership_percentage: user?.partnership_percentage,
     initial_balance: user?.initial_balance.toFixed(2),
     user_status: user.user_status,
     betLock: user.bet_lock,

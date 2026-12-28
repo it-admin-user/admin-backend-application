@@ -31,13 +31,9 @@ export const getLockedApplicationPermissionsController = async (req: Request, re
     throw new UnauthorizedError("Missing access token");
   }
 
-  const rawUserId = req.query.userId;
-  let userId: number | undefined;
-  if (rawUserId !== undefined) {
-    userId = Number(rawUserId);
-    if (typeof rawUserId !== "string" || !Number.isSafeInteger(userId) || userId <= 0) {
-      throw new BadRequestError("Invalid userId");
-    }
+  const userId = Number(req.query.userId);
+  if (!Number.isSafeInteger(userId) || userId <= 0) {
+    throw new BadRequestError("Invalid userId");
   }
 
   const lockedPermissions = await getLockedApplicationPermissions(req.user, userId);

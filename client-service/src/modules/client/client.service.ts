@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { env } from "../../config/env";
-import { SAME_RANK_CREATORS } from "../../constant";
+import { SAME_RANK_CREATORS, UserRole } from "../../constant";
 import type { CreateClientPayload } from "../../interface";
 import {
   BadRequestError,
@@ -74,7 +74,8 @@ export const createUserAccount = async (
       passwordHash,
       roleId: role.id,
       parentId: currentCreator.id,
-      partnershipPercentage: partnershipPercentage,
+      partnershipPercentage:
+        role.id === UserRole.CLIENT ? currentPercentage : partnershipPercentage,
       deposit: deposit?.toString() ?? "0",
       initialBalance: initialbalance?.toString() ?? "0",
     });
@@ -120,6 +121,8 @@ export const listMyClients = async (username: string) => {
     roleType: row.role_type,
     balance: row.balance,
     initialBalance: row?.initial_balance,
+    partnershipPercentage: row?.partnership_percentage,
+    pendingBalance: (-Number(row.initial_balance)).toFixed(2),
     userStatus: row.user_status,
     createdAt: row.created_at,
   }));
