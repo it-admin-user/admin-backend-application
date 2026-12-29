@@ -17,6 +17,8 @@ export interface ChildListResponse {
   role_type: number;
   balance: string;
   initial_balance: string;
+  available_balance?: string | null;
+  current_pnl?: string | null;
   partnership_percentage?: Prisma.Decimal;
   user_status: boolean;
   created_at: Date | null;

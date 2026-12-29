@@ -123,6 +123,8 @@ export const listMyClients = async (username: string) => {
     initialBalance: row?.initial_balance,
     partnershipPercentage: row?.partnership_percentage,
     pendingBalance: (-Number(row.initial_balance)).toFixed(2),
+    availableBalance: row.available_balance,
+    currentPnl: row.current_pnl,
     userStatus: row.user_status,
     createdAt: row.created_at,
   }));

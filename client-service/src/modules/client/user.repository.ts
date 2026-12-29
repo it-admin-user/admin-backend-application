@@ -84,6 +84,7 @@ export const createUser = async (client: NewUserRecord): Promise<void> =>
         balance: client.deposit,
         initial_balance: client.deposit,
         partnership_percentage: client.partnershipPercentage,
+        initial_partnership_percentage: client.partnershipPercentage,
       },
       select: { id: true },
     });
@@ -140,12 +141,23 @@ export const findChildUsers = async (parentId: number): Promise<ChildListRespons
     },
   });
 
+  // Total profit (+) or loss (-) of each user.
+  const pnlRows = await prisma.client_profit_loss.groupBy({
+    by: ["user_id"],
+    where: { user_id: { in: users.map((user) => user.id) } },
+    _sum: { pnl: true },
+  });
+  const pnlByUser = new Map(pnlRows.map((row) => [row.user_id, row._sum.pnl]));
+
   return users.map((user) => ({
     id: Number(user.id),
     user_id: user.user_id,
     role_name: user.roles.role_name,
     role_type: user.roles.id,
     balance: user.balance.toFixed(2),
+    // Only for users that have an entry in client_profit_loss.
+    available_balance: pnlByUser.get(user.id)?.plus(user.balance).toFixed(2) ?? null,
+    current_pnl: pnlByUser.get(user.id)?.toFixed(2) ?? null,
     partnership_percentage: user.partnership_percentage,
     initial_balance: user?.initial_balance.toFixed(2),
     user_status: user.user_status,
