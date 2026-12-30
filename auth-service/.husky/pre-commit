@@ -1,5 +1,5 @@
 
-for service in auth-service client-service; do
+for service in api-gateway auth-service client-service; do
   staged=$(git diff --cached --name-only --diff-filter=ACMR -- "$service")
 
   if [ -n "$staged" ]; then

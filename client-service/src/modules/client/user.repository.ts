@@ -1,4 +1,5 @@
 import prisma from "../../config/prisma";
+import { UserRole } from "../../constant";
 import type { roles } from "../../generated/prisma/client";
 import type {
   AccountStatus,
@@ -54,25 +55,36 @@ export const createUser = async (client: NewUserRecord): Promise<void> =>
   prisma.$transaction(async (tx) => {
     const hasParent = await tx.users.findUnique({
       where: { id: client.parentId },
-      select: { hierarchy_path: true },
+      select: { hierarchy_path: true, initial_partnership_percentage: true },
     });
+
+    // Creating a client does not reduce the parent's percentage.
+    const isClient = client.roleId === UserRole.CLIENT;
+    const deduct = isClient ? 0 : client.partnershipPercentage;
 
     const result = await tx.users.updateMany({
       where: {
         id: client.parentId,
         balance: { gte: client.deposit },
+        partnership_percentage: { gte: deduct },
       },
       data: {
         balance: { decrement: client.deposit },
+        partnership_percentage: { decrement: deduct },
       },
     });
     if (result.count === 0) {
-      throw new Error("Parent not found or not enough balance");
+      throw new Error("Parent not found or not enough balance or partnership percentage");
     }
 
     if (!hasParent?.hierarchy_path) {
       throw new UnauthorizedError("Your account no longer exists");
     }
+
+    // A client always gets the parent's initial percentage.
+    const percentage = isClient
+      ? hasParent.initial_partnership_percentage
+      : client.partnershipPercentage;
 
     const user = await tx.users.create({
       data: {
@@ -83,8 +95,8 @@ export const createUser = async (client: NewUserRecord): Promise<void> =>
         hierarchy_path: "",
         balance: client.deposit,
         initial_balance: client.deposit,
-        partnership_percentage: client.partnershipPercentage,
-        initial_partnership_percentage: client.partnershipPercentage,
+        partnership_percentage: percentage,
+        initial_partnership_percentage: percentage,
       },
       select: { id: true },
     });

@@ -33,7 +33,7 @@ export const findUserWithParent = (db: Db, userId: number) =>
       hierarchy_path: true,
       balance: true,
       initial_balance: true,
-      partnership_percentage: true,
+      initial_partnership_percentage: true,
       users: { select: { id: true, user_id: true, roles: { select: { role_name: true } } } },
     },
   });
@@ -61,7 +61,7 @@ export const sumPnlByChild = async (
       c.user_id AS username,
       r.role_name AS accountType,
       c.user_status AS userStatus,
-      c.partnership_percentage AS partnershipPercentage,
+      c.initial_partnership_percentage AS partnershipPercentage,
       SUM(CASE WHEN b.id = c.id THEN cpl.pnl ELSE 0 END) AS ownPnl,
       SUM(CASE WHEN b.id = c.id THEN 0 ELSE cpl.pnl END) AS belowPnl
     FROM client_profit_loss cpl
@@ -71,7 +71,7 @@ export const sumPnlByChild = async (
     )
     JOIN roles r ON r.id = c.role_type
     WHERE b.hierarchy_path LIKE ${`${hierarchyPath}%`} AND b.id <> ${userId}
-    GROUP BY c.id, c.user_id, r.role_name, c.user_status, c.partnership_percentage
+    GROUP BY c.id, c.user_id, r.role_name, c.user_status, c.initial_partnership_percentage
     ORDER BY c.id`;
 
   return rows.map((row) => ({

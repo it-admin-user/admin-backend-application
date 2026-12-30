@@ -18,7 +18,8 @@ router.use(
 
 // User Service
 router.use(
-  "/users",authenticate,
+  "/users",
+  authenticate,
   createProxyMiddleware({
     target: "http://localhost:5002",
     changeOrigin: true,
@@ -30,14 +31,15 @@ router.use(
 
 // Client Service
 router.use(
-  "/clients",authenticate,
+  "/clients",
+  authenticate,
   createProxyMiddleware({
     target: "http://localhost:5002",
     changeOrigin: true,
     pathRewrite: {
       "^/": "/api/clients/",
     },
-      on: {
+    on: {
       proxyReq: (proxyReq, req) => {
         const user = (req as import("express").Request).authUser;
 
@@ -46,17 +48,14 @@ router.use(
           return;
         }
 
-    proxyReq.removeHeader("x-user-id");
-    proxyReq.removeHeader("x-user-role");
-    proxyReq.removeHeader("x-internal-secret");
+        proxyReq.removeHeader("x-user-id");
+        proxyReq.removeHeader("x-user-role");
+        proxyReq.removeHeader("x-internal-secret");
 
-    // Add trusted headers
-    proxyReq.setHeader("x-user-id", user.id);
-    proxyReq.setHeader("x-user-role", user.role);
-        proxyReq.setHeader(
-      "x-internal-secret",
-      process.env.INTERNAL_SERVICE_SECRET!
-    );
+        // Add trusted headers
+        proxyReq.setHeader("x-user-id", user.id);
+        proxyReq.setHeader("x-user-role", user.role);
+        proxyReq.setHeader("x-internal-secret", process.env.INTERNAL_SERVICE_SECRET!);
       },
     },
   })

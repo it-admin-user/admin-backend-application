@@ -7,12 +7,6 @@ export function verifyGateway(req: Request, res: Response, next: NextFunction) {
   const userRole = req.headers["x-user-role"];
   const expectedSecret = process.env.INTERNAL_SERVICE_SECRET;
 
-  console.log("receivedSecret", receivedSecret);
-  console.log("expectedSecret", expectedSecret);
-
-  console.log("Received User ID:", userId);
-  console.log("Received User Role:", userRole);
-
   // Check secret exists
   if (typeof receivedSecret !== "string" || !expectedSecret) {
     return res.status(403).json({

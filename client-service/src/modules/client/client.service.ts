@@ -55,7 +55,7 @@ export const createUserAccount = async (
 
   const currentPercentage = await checkCurrentRoleCredit(currentCreator.id);
 
-  if (partnershipPercentage > currentPercentage) {
+  if (role.id !== UserRole.CLIENT && partnershipPercentage > currentPercentage) {
     throw new ForbiddenError(`You can give a maximum of ${currentPercentage}%`);
   }
 
@@ -74,8 +74,7 @@ export const createUserAccount = async (
       passwordHash,
       roleId: role.id,
       parentId: currentCreator.id,
-      partnershipPercentage:
-        role.id === UserRole.CLIENT ? currentPercentage : partnershipPercentage,
+      partnershipPercentage,
       deposit: deposit?.toString() ?? "0",
       initialBalance: initialbalance?.toString() ?? "0",
     });

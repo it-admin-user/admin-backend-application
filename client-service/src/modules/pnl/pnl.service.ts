@@ -43,7 +43,9 @@ const toMoney = (value: Prisma.Decimal | null): Money => new Money(value?.toStri
 const toShare = (percentage: Prisma.Decimal, userId: number): Money => {
   const value = toMoney(percentage);
   if (value.isNegative() || value.greaterThan(100)) {
-    throw new Error(`User ${userId} has an invalid partnership_percentage: ${value.toString()}`);
+    throw new Error(
+      `User ${userId} has an invalid initial_partnership_percentage: ${value.toString()}`
+    );
   }
   return value.dividedBy(100);
 };
@@ -58,7 +60,7 @@ const toAmount = (value: Money): Money => {
  * All amounts are from the user's side: positive = receivable (lena), negative = payable (dena).
  * pnl is from the client's side: -100 means the client lost 100.
  *
- * An agent's share w is partnership_percentage / 100. The user at the top of the tree keeps
+ * An agent's share w is initial_partnership_percentage / 100. The user at the top of the tree keeps
  * whatever it does not pass down (w = 1), and a client holds no share of its own P&L (w = 0).
  * For P&L p in the branch of child C:
  *   settlement with C        (1 - w_C) * -p
@@ -123,7 +125,7 @@ export const getMyPnlSummary = async (userId: number): Promise<PnlSummary> => {
   const result = calculatePnlSummary({
     userId,
     hasParent: parent !== null,
-    partnershipPercentage: user.partnership_percentage,
+    partnershipPercentage: user.initial_partnership_percentage,
     ownPnl,
     children,
   });

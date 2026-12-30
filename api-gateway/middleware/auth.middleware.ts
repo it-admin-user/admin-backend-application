@@ -12,7 +12,7 @@ if (!JWT_SECRET) {
 
 interface CustomJwtPayload extends JwtPayload {
   role: string;
-   id: string;
+  id: string;
 }
 
 const secret = new TextEncoder().encode(JWT_SECRET);
@@ -59,14 +59,12 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
       role: user.role,
     };
 
-       req.authUser = {
+    req.authUser = {
       id: user.sub!,
       role: user.role,
     };
 
     next();
-
-
   } catch {
     return res.status(401).json({
       success: false,

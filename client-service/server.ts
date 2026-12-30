@@ -1,6 +1,5 @@
 import { env } from "./src/config/env";
 import "./src/config/db";
-import cors from "cors";
 import express from "express";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "./src/config/swagger";
@@ -11,7 +10,6 @@ import { errorHandler, notFoundHandler } from "./src/shared/middleware/error.mid
 
 const app = express();
 
-app.use(cors());
 app.use(express.json({ limit: "10kb" }));
 
 app.get("/api-docs.json", (_req, res) => {
